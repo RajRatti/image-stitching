@@ -1,10 +1,3 @@
-"""
-Inverse warping onto a common canvas.
-
-Forward-mapping every source pixel through H leaves holes, so instead we loop
-over canvas pixels p and look up where they came from:  q = H^{-1} p,
-then bilinearly interpolate the source image at q.
-"""
 import numpy as np
 
 from .filters import bilinear_sample

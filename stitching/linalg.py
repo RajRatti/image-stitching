@@ -1,18 +1,3 @@
-"""
-Hand-written linear algebra used by the stitcher.
-
-Nothing in here calls numpy.linalg (or scipy, OpenCV, ...). NumPy is only used
-as an array container and for elementwise arithmetic / matrix products.
-
-Contents
---------
-eig2x2_sym      closed-form eigenvalues of a symmetric 2x2 matrix  (Harris)
-inv3x3          inverse of a 3x3 matrix via the adjugate            (warping)
-solve_batched   Gauss-Jordan elimination w/ partial pivoting,
-                vectorised over many small systems                  (RANSAC)
-svd_jacobi      one-sided Jacobi (Hestenes) SVD                     (DLT)
-null_vector     right singular vector of the smallest singular value
-"""
 import numpy as np
 
 

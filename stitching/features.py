@@ -1,18 +1,3 @@
-"""
-Harris corner detection + simple patch descriptors.
-
-Harris detector
----------------
-For a small window around each pixel, form the 2x2 structure tensor
-
-        M = sum_w [ Ix^2   IxIy ]
-                  [ IxIy   Iy^2 ]
-
-Its eigenvalues l1 <= l2 describe how the intensity changes when the window
-moves:   both small -> flat,   one large -> edge,   both large -> corner.
-Harris' score  R = det(M) - k tr(M)^2 = l1 l2 - k (l1 + l2)^2
-Shi-Tomasi score  R = l1 (the smaller eigenvalue).
-"""
 import numpy as np
 
 from .filters import gaussian_blur, sobel, max_filter, bilinear_sample

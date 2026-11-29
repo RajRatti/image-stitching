@@ -1,23 +1,3 @@
-"""
-Homography estimation.
-
-A homography H (3x3, defined up to scale) maps a point (x, y) to (u, v):
-
-    [u']   [h1 h2 h3] [x]
-    [v'] = [h4 h5 h6] [y] ,   u = u'/w',  v = v'/w'
-    [w']   [h7 h8 h9] [1]
-
-Clearing denominators, each correspondence gives two LINEAR equations in
-h = (h1..h9):
-
-    -x h1 - y h2 - h3                + u x h7 + u y h8 + u h9 = 0
-                 -x h4 - y h5 - h6   + v x h7 + v y h8 + v h9 = 0
-
-Stacking n >= 4 matches gives the homogeneous system A h = 0 (A is 2n x 9).
-With noisy data there is no exact solution, so we minimise ||A h|| subject
-to ||h|| = 1. The minimiser is the right singular vector of A with the
-smallest singular value (the DLT algorithm).
-"""
 import numpy as np
 
 from .linalg import inv3x3, null_vector, solve_batched

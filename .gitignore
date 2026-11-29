@@ -1,0 +1,11 @@
+.venv/
+.env/
+
+# Image formats
+*.png
+*.jpeg
+*.jpg
+*.json
+
+# Other stuff
+*.dSYM/

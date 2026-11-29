@@ -1,4 +1,3 @@
-"""Descriptor matching: nearest neighbour + Lowe ratio test + mutual check."""
 import numpy as np
 
 

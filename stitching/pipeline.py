@@ -1,10 +1,3 @@
-"""
-End-to-end pipeline:
-
-  images -> grayscale -> Harris corners -> descriptors -> matches
-         -> RANSAC + SVD homographies (pairwise, chained to a reference image)
-         -> inverse warp onto one canvas -> feather or Laplacian blending
-"""
 import time
 
 import numpy as np

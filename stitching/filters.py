@@ -1,7 +1,3 @@
-"""
-Basic image filtering written with NumPy slicing (no scipy.ndimage / OpenCV).
-Images are float arrays, shape (H, W) or (H, W, C), values in [0, 1].
-"""
 import numpy as np
 
 

@@ -1,12 +1,3 @@
-"""
-Blending warped images into one panorama.
-
-feather_blend   : weighted average, weights fall off toward each image's border.
-laplacian_blend : multi-band blending (Burt & Adelson 1983). Each image is split
-                  into frequency bands (a Laplacian pyramid); low frequencies are
-                  blended over a wide region, high frequencies over a narrow one.
-                  This hides exposure differences without ghosting fine detail.
-"""
 import numpy as np
 
 from .filters import correlate1d
