@@ -1,7 +1,3 @@
-"""
-Basic image filtering written with NumPy slicing (no scipy.ndimage / OpenCV).
-Images are float arrays, shape (H, W) or (H, W, C), values in [0, 1].
-"""
 import numpy as np
 
 
@@ -98,7 +94,6 @@ def bilinear_sample(img, x, y):
 
 
 def resize(img, scale):
-    """Downscale/upscale by `scale` (anti-aliased with a Gaussian when shrinking)."""
     if scale == 1.0:
         return img
     if scale < 1.0:

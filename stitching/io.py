@@ -1,4 +1,3 @@
-"""Image I/O and debug drawing. Pillow is used ONLY to decode/encode files."""
 import numpy as np
 from PIL import Image
 

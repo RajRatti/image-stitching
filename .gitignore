@@ -1,0 +1,12 @@
+.venv
+venv
+.env
+env
+
+demo_out
+.DS_STORE
+tests
+
+*.dYSM
+*.csv
+*.png

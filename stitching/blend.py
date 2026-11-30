@@ -1,12 +1,3 @@
-"""
-Blending warped images into one panorama.
-
-feather_blend   : weighted average, weights fall off toward each image's border.
-laplacian_blend : multi-band blending (Burt & Adelson 1983). Each image is split
-                  into frequency bands (a Laplacian pyramid); low frequencies are
-                  blended over a wide region, high frequencies over a narrow one.
-                  This hides exposure differences without ghosting fine detail.
-"""
 import numpy as np
 
 from .filters import correlate1d
@@ -23,7 +14,6 @@ def pyr_down(img):
 
 
 def pyr_up(img, shape):
-    """Upsample to `shape` (H, W): insert zeros, then blur with 2x the kernel per axis."""
     up = np.zeros(tuple(shape[:2]) + img.shape[2:])
     up[::2, ::2] = img[: (shape[0] + 1) // 2, : (shape[1] + 1) // 2]
     return _blur(up, 2 * _BINOMIAL)
@@ -51,10 +41,6 @@ def collapse(lap):
 
 
 def push_pull_fill(img, valid):
-    """
-    Fill the invalid (black) region of a warped image by smooth extrapolation,
-    so the pyramid does not drag black borders into the overlap at coarse levels.
-    """
     if valid.all() or min(img.shape[:2]) < 4:
         if not valid.all():
             mean = img[valid].mean(0) if valid.any() else 0.0
@@ -66,7 +52,6 @@ def push_pull_fill(img, valid):
     small = num / np.maximum(den, 1e-8)[..., None]
     small = push_pull_fill(small, den > 1e-3)
     up = pyr_up(small, img.shape)
-    # pyr_up on a dense image is a smooth upsample; use it for the holes
     return np.where(valid[..., None], img, up)
 
 
@@ -85,7 +70,6 @@ def laplacian_blend(images, weights, valids, levels=6):
     levels = int(max(1, min(levels, np.floor(np.log2(min(H, W))) - 2)))
     union = np.any(valids, axis=0)
 
-    # hard seam: each pixel belongs to the image whose centre it is closest to
     stack = np.stack([w * v for w, v in zip(weights, valids)])
     owner = np.argmax(stack, axis=0)
 
@@ -93,7 +77,7 @@ def laplacian_blend(images, weights, valids, levels=6):
     for i, (img, v) in enumerate(zip(images, valids)):
         mask = ((owner == i) & v).astype(float)
         lap = laplacian_pyramid(push_pull_fill(img, v), levels)
-        gm = gaussian_pyramid(mask, levels)        # smoothed seam per band
+        gm = gaussian_pyramid(mask, levels)
         if out_pyr is None:
             out_pyr = [np.zeros_like(b) for b in lap]
             mask_sum = [np.zeros_like(m) for m in gm]
