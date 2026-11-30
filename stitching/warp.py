@@ -18,7 +18,6 @@ def canvas_bounds(shapes, homographies):
 
 
 def feather_weight(shape):
-    """Weight that is 1 at the image centre and falls linearly to 0 at the borders."""
     h, w = shape[:2]
     wx = 1.0 - np.abs(np.linspace(-1, 1, w))
     wy = 1.0 - np.abs(np.linspace(-1, 1, h))
@@ -26,22 +25,15 @@ def feather_weight(shape):
 
 
 def warp_image(img, H, canvas_hw, offset, chunk_rows=256):
-    """
-    img      : (h, w, C) source image
-    H        : maps source pixel coords -> panorama coords
-    canvas_hw: (Hc, Wc) canvas size
-    offset   : (xmin, ymin) of the canvas in panorama coords
-    Returns warped image (Hc, Wc, C), feather weight (Hc, Wc), valid mask (Hc, Wc).
-    """
     Hc, Wc = canvas_hw
     T = np.array([[1, 0, -offset[0]], [0, 1, -offset[1]], [0, 0, 1.0]])
-    Hinv = inv3x3(T @ H)             # canvas -> source
+    Hinv = inv3x3(T @ H)
 
     src = np.concatenate([img, feather_weight(img.shape)[..., None]], axis=2)
     out = np.zeros((Hc, Wc, src.shape[2]))
     valid = np.zeros((Hc, Wc), dtype=bool)
     xs = np.arange(Wc, dtype=float)
-    for r0 in range(0, Hc, chunk_rows):            # chunked to limit memory
+    for r0 in range(0, Hc, chunk_rows):
         r1 = min(Hc, r0 + chunk_rows)
         X, Y = np.meshgrid(xs, np.arange(r0, r1, dtype=float))
         w = Hinv[2, 0] * X + Hinv[2, 1] * Y + Hinv[2, 2]

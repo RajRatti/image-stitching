@@ -1,29 +1,12 @@
 import numpy as np
 
 
-# --------------------------------------------------------------------------- #
-# 2x2 symmetric eigenvalues
-# --------------------------------------------------------------------------- #
 def eig2x2_sym(a, b, c):
-    """
-    Eigenvalues of M = [[a, b], [b, c]], computed elementwise so a, b, c may be
-    whole images (one structure tensor per pixel).
-
-    Characteristic polynomial: l^2 - (a + c) l + (ac - b^2) = 0
-      => l = (a + c)/2  +/-  sqrt( ((a - c)/2)^2 + b^2 )
-    The form under the square root is always >= 0, as it must be for a
-    symmetric matrix (real eigenvalues).
-
-    Returns (lam_min, lam_max).
-    """
     half_trace = 0.5 * (a + c)
     disc = np.sqrt(0.25 * (a - c) ** 2 + b ** 2)
     return half_trace - disc, half_trace + disc
 
 
-# --------------------------------------------------------------------------- #
-# 3x3 inverse
-# --------------------------------------------------------------------------- #
 def det3x3(M):
     a, b, c = M[0]
     d, e, f = M[1]
@@ -32,12 +15,10 @@ def det3x3(M):
 
 
 def inv3x3(M):
-    """A^{-1} = adj(A) / det(A), where adj(A) is the transposed cofactor matrix."""
     M = np.asarray(M, dtype=float)
     a, b, c = M[0]
     d, e, f = M[1]
     g, h, i = M[2]
-    # cofactors C_ij
     C00 = e * i - f * h
     C01 = -(d * i - f * g)
     C02 = d * h - e * g
@@ -56,26 +37,15 @@ def inv3x3(M):
     return adj / det
 
 
-# --------------------------------------------------------------------------- #
-# Batched Gauss-Jordan elimination
-# --------------------------------------------------------------------------- #
 def solve_batched(A, b, eps=1e-12):
-    """
-    Solve K independent n x n systems A[k] x[k] = b[k] by Gauss-Jordan
-    elimination with partial pivoting (row reduce [A | b] to RREF).
-
-    A : (K, n, n)   b : (K, n)
-    Returns x : (K, n) and a boolean mask `singular` : (K,)
-    """
     A = np.asarray(A, dtype=float)
     b = np.asarray(b, dtype=float)
     K, n, _ = A.shape
-    M = np.concatenate([A, b[:, :, None]], axis=2)     # augmented matrix
+    M = np.concatenate([A, b[:, :, None]], axis=2)
     rows = np.arange(K)
     singular = np.zeros(K, dtype=bool)
 
     for col in range(n):
-        # partial pivoting: largest |entry| in this column at/below the diagonal
         piv = col + np.argmax(np.abs(M[:, col:, col]), axis=1)
         tmp = M[rows, col].copy()
         M[rows, col] = M[rows, piv]
@@ -86,34 +56,18 @@ def solve_batched(A, b, eps=1e-12):
         singular |= bad
         pivot = np.where(bad, 1.0, pivot)
 
-        M[:, col] /= pivot[:, None]                     # scale pivot row to 1
+        M[:, col] /= pivot[:, None]
         factors = M[:, :, col].copy()
         factors[:, col] = 0.0
-        M -= factors[:, :, None] * M[:, col][:, None, :]  # eliminate column
+        M -= factors[:, :, None] * M[:, col][:, None, :]
 
     return M[:, :, n], singular
 
 
-# --------------------------------------------------------------------------- #
-# SVD by one-sided Jacobi rotations
-# --------------------------------------------------------------------------- #
 def svd_jacobi(A, tol=1e-12, max_sweeps=60):
-    """
-    Thin SVD  A = U diag(s) V^T  using the one-sided Jacobi (Hestenes) method.
-
-    Idea: repeatedly apply plane rotations J to the *columns* of A, i.e.
-    A <- A J, chosen so that columns p and q become orthogonal. Accumulate the
-    same rotations in V. When every pair of columns is orthogonal,
-    A V = U diag(s): the column norms are the singular values.
-
-    This works on A directly (it never forms A^T A, which would square the
-    condition number).
-
-    Returns U (m x n), s (n,) sorted descending, V (n x n).
-    """
     A = np.asarray(A, dtype=float)
     m, n = A.shape
-    if m < n:                       # pad with zero rows: same V and s
+    if m < n:
         A = np.vstack([A, np.zeros((n - m, n))])
     W = A.copy()
     V = np.eye(n)
@@ -129,9 +83,8 @@ def svd_jacobi(A, tol=1e-12, max_sweeps=60):
                 if abs(gamma) <= tol * np.sqrt(alpha * beta) or abs(gamma) < 1e-200:
                     continue
                 rotated = True
-                # choose the rotation angle that zeroes the (p, q) entry of W^T W
                 zeta = (beta - alpha) / (2.0 * gamma)
-                if abs(zeta) > 1e100:          # avoid overflow in zeta^2
+                if abs(zeta) > 1e100:
                     t = 0.5 / zeta
                 else:
                     t = (1.0 if zeta >= 0 else -1.0) / (abs(zeta) + np.sqrt(1.0 + zeta * zeta))
@@ -158,10 +111,5 @@ def svd_jacobi(A, tol=1e-12, max_sweeps=60):
 
 
 def null_vector(A):
-    """
-    Least-squares solution of A h = 0 subject to ||h|| = 1:
-    the right singular vector belonging to the smallest singular value.
-    Also returns the singular values (useful for diagnostics).
-    """
     _, s, V = svd_jacobi(A)
     return V[:, -1], s

@@ -22,10 +22,6 @@ def harris_response(gray, sigma_d=1.0, sigma_i=2.0, k=0.05, score="harris"):
 
 def detect_corners(gray, n_corners=1500, border=24, nms_radius=3,
                    rel_threshold=0.001, score="harris", anms=True):
-    """
-    Returns an (N, 2) array of corner locations as (x, y) = (col, row).
-    Steps: response -> local-max NMS -> threshold -> adaptive NMS (spread points out).
-    """
     R = harris_response(gray, score=score)
     H, W = R.shape
     local_max = (R == max_filter(R, nms_radius)) & (R > rel_threshold * R.max())
@@ -35,12 +31,10 @@ def detect_corners(gray, n_corners=1500, border=24, nms_radius=3,
     local_max[:, -border:] = False
     ys, xs = np.nonzero(local_max)
     strength = R[ys, xs]
-    order = np.argsort(-strength)[:4000]          # cap for O(n^2) ANMS
+    order = np.argsort(-strength)[:4000]
     ys, xs, strength = ys[order], xs[order], strength[order]
 
     if anms and len(xs) > n_corners:
-        # Adaptive non-maximal suppression (Brown, Szeliski & Winder 2005):
-        # radius_i = distance to the nearest point that is clearly stronger.
         pts = np.stack([xs, ys], 1).astype(float)
         d2 = np.sum((pts[:, None, :] - pts[None, :, :]) ** 2, axis=2)
         stronger = strength[None, :] * 0.9 > strength[:, None]
@@ -54,12 +48,6 @@ def detect_corners(gray, n_corners=1500, border=24, nms_radius=3,
 
 
 def describe(gray, pts, patch=8, spacing=5):
-    """
-    MOPS-style descriptor: sample an 8x8 grid (spacing 5 px -> 40x40 window) from
-    a blurred image, then normalise to zero mean / unit variance so the
-    descriptor ignores brightness and contrast changes (bias/gain).
-    Returns (descriptors (N, 64), kept_points (N, 2)).
-    """
     blurred = gaussian_blur(gray, spacing / 2.0)
     offs = (np.arange(patch) - (patch - 1) / 2.0) * spacing
     ox, oy = np.meshgrid(offs, offs)
