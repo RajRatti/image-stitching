@@ -94,7 +94,6 @@ def bilinear_sample(img, x, y):
 
 
 def resize(img, scale):
-    """Downscale/upscale by `scale` (anti-aliased with a Gaussian when shrinking)."""
     if scale == 1.0:
         return img
     if scale < 1.0:
